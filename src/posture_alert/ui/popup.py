@@ -11,7 +11,7 @@ from pathlib import Path
 
 from PySide6.QtCore import QPoint, QSize, Qt, QTimer, Signal
 from PySide6.QtGui import QColor, QIcon, QPainter, QPixmap
-from PySide6.QtWidgets import (QFrame, QHBoxLayout, QLabel, QProgressBar,
+from PySide6.QtWidgets import (QCheckBox, QFrame, QHBoxLayout, QLabel, QProgressBar,
                                QPushButton, QStackedWidget, QToolButton,
                                QVBoxLayout, QWidget)
 
@@ -617,6 +617,7 @@ class Onboarding(_RetroWindow):
     def __init__(self, assets: Path):
         super().__init__(f"{APP_NAME} 설치")
         self.assets = assets
+        self.autostart = False
         self.setFixedWidth(420)
         self.title_bar.closed.connect(self.close)
         self.stack = QStackedWidget()
@@ -668,6 +669,10 @@ class Onboarding(_RetroWindow):
         row.addWidget(go)
         row.addStretch()
         v.addLayout(row)
+        self.autostart_box = QCheckBox("컴퓨터를 켤 때 자동으로 시작")
+        self.autostart_box.setFont(retro_font(12))
+        self.autostart_box.setChecked(True)
+        v.addWidget(self.autostart_box)
         return page
 
     def _picked(self, ch: str):

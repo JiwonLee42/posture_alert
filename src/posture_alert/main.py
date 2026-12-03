@@ -26,6 +26,7 @@ from .engine.stages import STAGES, Stage, StageCycle
 from .engine.uptime import UptimeCounter
 from .engine.scheduler import Kind, Scheduler
 from .platform import get_monitor
+from .platform.startup import is_enabled as startup_enabled, set_enabled as set_startup_enabled
 from .storage.repo import Repo
 from .ui.popup import CHARACTERS, GhostError, GuideCard, LightToast, ConfirmQuit, Onboarding, MiniWidget, PetWidget, ReceiptWindow
 from .ui.retro import ERROR_ICON, ERROR_PAL, STYLESHEET, load_fonts, retro_font, sprite
@@ -118,6 +119,11 @@ class App:
         menu.addSeparator()
         menu.addAction("다음 단계 바로 하기", self.show_next)
         menu.addAction("일어나기", lambda: self.show_stage(Stage.STAND_WATER, interrupt=True))
+        menu.addSeparator()
+        self.startup_action = menu.addAction("전원 켤 때 자동 시작")
+        self.startup_action.setCheckable(True)
+        self.startup_action.setChecked(startup_enabled())
+        self.startup_action.toggled.connect(self.set_autostart)
         menu.addSeparator()
         menu.addAction("종료", qapp.quit)
         self.tray.setContextMenu(self.menu)
@@ -336,10 +342,16 @@ class App:
         self.repo.set_setting("character", character)
         self.repo.set_setting("started_at", datetime.now().isoformat(timespec="seconds"))
         if self.onboarding is not None:
+            self.set_autostart(self.onboarding.autostart_box.isChecked())
+        if self.onboarding is not None:
             self.onboarding.close()  # _alive 가 붙잡고 있다가 destroyed 때 놓음
         self.onboarding = None
         self.show_mini()
         QTimer.singleShot(300, self.show_next)  # 시작하자마자 첫 알림 한 번, 그 뒤로는 30분마다
+
+    def set_autostart(self, enabled: bool):
+        if set_startup_enabled(enabled):
+            self.startup_action.setChecked(enabled)
 
     def receipt(self):
         return build_receipt(self.repo.events_today())
