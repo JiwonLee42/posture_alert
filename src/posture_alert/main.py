@@ -281,6 +281,10 @@ class App:
             self.repo.record(Kind.STAND.value, None, "away")
         if kind is None or not self.started:  # 시작 전이면 안 띄움
             return
+        interval = (self.scheduler.stand_repeat if kind is Kind.STAND
+                    else self.scheduler.intervals[kind])
+        if not self.repo.claim_alert(kind.value, datetime.now(), interval):
+            return
         self.fire(kind)
 
     def fire(self, kind: Kind):

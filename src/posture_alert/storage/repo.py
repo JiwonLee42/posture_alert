@@ -42,6 +42,10 @@ CREATE TABLE IF NOT EXISTS sessions (
     last_seen_at   TEXT NOT NULL,              -- 마지막으로 기록한 시각
     uptime_minutes INTEGER NOT NULL DEFAULT 0  -- 켠 뒤로 지난 분
 );
+CREATE TABLE IF NOT EXISTS alert_claims (
+    kind       TEXT PRIMARY KEY,
+    last_fired TEXT NOT NULL
+);
 """
 
 
@@ -111,7 +115,7 @@ class Repo:
         self.conn.commit()
 
     # --- 초기화 ---
-    RESET_TABLES = ("events", "cycles", "sessions", "settings")
+    RESET_TABLES = ("events", "cycles", "sessions", "settings", "alert_claims")
 
     def reset(self) -> None:
         """기록 행을 모두 지워 처음 상태로 (테이블 구조와 stages 단계 정의는 유지).
@@ -134,6 +138,27 @@ class Repo:
             "INSERT INTO settings (key, value) VALUES (?, ?) "
             "ON CONFLICT(key) DO UPDATE SET value = excluded.value", (key, value))
         self.conn.commit()
+
+    def claim_alert(self, kind: str, now: datetime, interval) -> bool:
+        """같은 알림 주기를 여러 프로세스가 동시에 점유하지 않게 한다."""
+        self.conn.execute("BEGIN IMMEDIATE")
+        try:
+            row = self.conn.execute(
+                "SELECT last_fired FROM alert_claims WHERE kind = ?", (kind,)).fetchone()
+            last = datetime.fromisoformat(row[0]) if row else None
+            if last is not None and now - last < interval:
+                self.conn.rollback()
+                return False
+            self.conn.execute(
+                "INSERT INTO alert_claims(kind, last_fired) VALUES (?, ?) "
+                "ON CONFLICT(kind) DO UPDATE SET last_fired = excluded.last_fired",
+                (kind, now.isoformat(timespec="seconds")),
+            )
+            self.conn.commit()
+            return True
+        except Exception:
+            self.conn.rollback()
+            raise
 
     def events_since(self, ts: str | None) -> list[tuple[str, str]]:
         """ts(시작한 시각) 이후의 (kind, result) 전부 → 남은 수술비 계산용."""
