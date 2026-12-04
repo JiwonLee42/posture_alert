@@ -1,27 +1,38 @@
-"""30분마다 다리 꼬지 않기를 알려주는 독립 실행 버전."""
+"""30분마다 다리길이 짝짝이를 알려주는 독립 실행 버전."""
 from __future__ import annotations
 
 import sys
 from datetime import datetime, timedelta
+from pathlib import Path
 
 from PySide6.QtCore import QTimer, Qt
+from PySide6.QtGui import QFont, QFontDatabase, QPixmap
 from PySide6.QtWidgets import (QApplication, QLabel, QPushButton, QStyle,
                                QCheckBox, QMenu, QSystemTrayIcon, QVBoxLayout, QWidget)
 
 from .startup import is_enabled, set_enabled
 
 INTERVAL = timedelta(minutes=30)
+ASSETS = Path(__file__).parent / "assets"
+
+
+def load_font() -> None:
+    QFontDatabase.addApplicationFont(str(ASSETS / "fonts" / "DungGeunMo.ttf"))
 
 
 class Alert(QWidget):
     def __init__(self):
         super().__init__(None, Qt.WindowType.WindowStaysOnTopHint | Qt.WindowType.Tool)
-        self.setWindowTitle("다리 꼬지마!")
-        self.setFixedWidth(320)
+        self.setWindowTitle("다리길이 짝짝이")
+        self.setFixedWidth(540)
         layout = QVBoxLayout(self)
-        label = QLabel("다리 꼬지마!\n양발을 바닥에 편하게 내려놓아요.")
+        image = QLabel()
+        image.setPixmap(QPixmap(str(ASSETS / "leg_cross.png")))
+        image.setScaledContents(True)
+        image.setFixedSize(500, 500)
+        layout.addWidget(image)
+        label = QLabel("다리길이 짝짝이 .... 될거야?")
         label.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        label.setWordWrap(True)
         layout.addWidget(label)
         close = QPushButton("알겠어요")
         close.clicked.connect(self.close)
@@ -32,9 +43,18 @@ class FirstRun(QWidget):
     def __init__(self, on_start):
         super().__init__()
         self.on_start = on_start
-        self.setWindowTitle("다리 꼬지마! 설정")
+        self.setWindowTitle("다리길이 짝짝이")
         layout = QVBoxLayout(self)
-        layout.addWidget(QLabel("다리 꼬지마!를 시작할게요."))
+        image = QLabel()
+        image.setPixmap(QPixmap(str(ASSETS / "leg_cross.png")))
+        image.setScaledContents(True)
+        image.setFixedSize(500, 500)
+        layout.addWidget(image)
+        title = QLabel("다리꼬지마")
+        title.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        title.setStyleSheet("font-family: 'DungGeunMo'; font-size: 28px; font-weight: bold;")
+        layout.addWidget(title)
+        layout.addWidget(QLabel("다리길이 짝짝이를 시작할게요."))
         self.autostart = QCheckBox("컴퓨터를 켤 때 자동으로 시작")
         self.autostart.setChecked(True)
         layout.addWidget(self.autostart)
@@ -54,7 +74,7 @@ class App:
         self.setup = None
         icon = qapp.style().standardIcon(QStyle.StandardPixmap.SP_MessageBoxInformation)
         self.tray = QSystemTrayIcon(icon)
-        self.tray.setToolTip("다리 꼬지마!")
+        self.tray.setToolTip("다리길이 짝짝이")
         self.menu = menu = QMenu()
         self.startup_action = menu.addAction("전원 켤 때 자동 시작")
         self.startup_action.setCheckable(True)
@@ -90,6 +110,8 @@ class App:
 
 def main() -> None:
     app = QApplication(sys.argv)
+    load_font()
+    app.setFont(QFont("DungGeunMo"))
     app.setQuitOnLastWindowClosed(False)
     App(app)
     sys.exit(app.exec())

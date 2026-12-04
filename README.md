@@ -12,8 +12,8 @@
 
 다리 꼬기 알림 버전도 같은 릴리스에 포함합니다.
 
-- [⬇️ 다리 꼬지마! Windows 다운로드](https://github.com/JiwonLee42/posture_alert/releases/latest/download/leg-cross-alert-windows.zip)
-- [⬇️ 다리 꼬지마! Mac 다운로드](https://github.com/JiwonLee42/posture_alert/releases/latest/download/leg-cross-alert-macos.zip)
+- [⬇️ 다리길이 짝짝이 Windows 다운로드](https://github.com/JiwonLee42/posture_alert/releases/latest/download/leg-cross-alert-windows.zip)
+- [⬇️ 다리길이 짝짝이 Mac 다운로드](https://github.com/JiwonLee42/posture_alert/releases/latest/download/leg-cross-alert-macos.zip)
 
 소스에서 실행하려면 `uv run --project leg-cross-alert leg-cross-alert`를 사용하세요.
 첫 실행 설정 화면과 트레이 메뉴에서 자동 시작을 설정할 수 있고, Windows 레지스트리/macOS LaunchAgent에 반영됩니다.

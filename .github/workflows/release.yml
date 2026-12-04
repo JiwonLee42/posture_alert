@@ -69,7 +69,7 @@ jobs:
         run: uv sync --dev --project ${{ matrix.project }}
       - name: Build executable
         if: steps.changed.outputs.run == 'true'
-        run: uv run --project ${{ matrix.project }} pyinstaller --noconfirm --windowed --name ${{ matrix.name }} ${{ matrix.project == '.' && 'src/posture_alert/main.py' || 'leg-cross-alert/src/leg_cross_alert/main.py' }}
+        run: uv run --project ${{ matrix.project }} pyinstaller --noconfirm --windowed --name ${{ matrix.name }} ${{ matrix.project == '.' && 'src/posture_alert/main.py' || 'leg-cross-alert/src/leg_cross_alert/main.py' }} ${{ matrix.project != '.' && '--add-data leg-cross-alert/src/leg_cross_alert/assets:leg_cross_alert/assets' || '' }}
       - name: Zip artifact
         if: steps.changed.outputs.run == 'true'
         shell: bash
