@@ -22,12 +22,12 @@ jobs:
           - os: windows-latest
             app: leg-cross-alert
             project: leg-cross-alert
-            entry: leg-cross-alert/src/leg_cross_alert/main.py
+            entry: leg-cross-alert/launcher.py
             suffix: windows
           - os: macos-14
             app: leg-cross-alert
             project: leg-cross-alert
-            entry: leg-cross-alert/src/leg_cross_alert/main.py
+            entry: leg-cross-alert/launcher.py
             suffix: macos
     runs-on: ${{ matrix.os }}
     steps:

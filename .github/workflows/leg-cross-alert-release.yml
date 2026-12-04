@@ -25,7 +25,7 @@ jobs:
       - uses: actions/setup-python@v5
         with: {python-version: '3.12'}
       - run: uv sync --dev --project leg-cross-alert
-      - run: uv run --project leg-cross-alert pyinstaller --noconfirm --windowed --name leg-cross-alert leg-cross-alert/src/leg_cross_alert/main.py --add-data "leg-cross-alert/src/leg_cross_alert/assets:leg_cross_alert/assets"
+      - run: uv run --project leg-cross-alert pyinstaller --noconfirm --windowed --name leg-cross-alert leg-cross-alert/launcher.py --add-data "leg-cross-alert/src/leg_cross_alert/assets:leg_cross_alert/assets"
       - name: Package
         shell: bash
         run: 7z a leg-cross-alert-${{ matrix.suffix }}.zip ./dist/leg-cross-alert
