@@ -13,7 +13,7 @@ jobs:
         include:
           - os: windows-latest
             suffix: windows
-          - os: macos-14
+          - os: macos-latest
             suffix: macos
     runs-on: ${{ matrix.os }}
     steps:

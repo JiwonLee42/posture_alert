@@ -14,7 +14,7 @@ jobs:
             project: .
             entry: src/posture_alert/main.py
             suffix: windows
-          - os: macos-14
+          - os: macos-latest
             app: posture-alert
             project: .
             entry: src/posture_alert/main.py
