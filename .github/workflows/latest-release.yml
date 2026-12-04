@@ -1,0 +1,67 @@
+name: Publish latest release assets
+
+on:
+  push:
+    tags: ["v*"]
+
+jobs:
+  build:
+    strategy:
+      matrix:
+        include:
+          - os: windows-latest
+            app: posture-alert
+            project: .
+            entry: src/posture_alert/main.py
+            suffix: windows
+          - os: macos-14
+            app: posture-alert
+            project: .
+            entry: src/posture_alert/main.py
+            suffix: macos
+          - os: windows-latest
+            app: leg-cross-alert
+            project: leg-cross-alert
+            entry: leg-cross-alert/src/leg_cross_alert/main.py
+            suffix: windows
+          - os: macos-14
+            app: leg-cross-alert
+            project: leg-cross-alert
+            entry: leg-cross-alert/src/leg_cross_alert/main.py
+            suffix: macos
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: uv sync --dev --project ${{ matrix.project }}
+      - name: Build
+        shell: bash
+        run: |
+          data_arg=""
+          if [[ "${{ matrix.app }}" == "leg-cross-alert" ]]; then
+            separator=":"
+            if [[ "${{ runner.os }}" == "Windows" ]]; then separator=";"; fi
+            data_arg="--add-data leg-cross-alert/src/leg_cross_alert/assets${separator}leg_cross_alert/assets"
+          fi
+          uv run --project "${{ matrix.project }}" pyinstaller --noconfirm --windowed --name "${{ matrix.app }}" "${{ matrix.entry }}" $data_arg
+      - name: Zip
+        shell: bash
+        run: 7z a ${{ matrix.app }}-${{ matrix.suffix }}.zip ./dist/${{ matrix.app }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.app }}-${{ matrix.suffix }}
+          path: ${{ matrix.app }}-${{ matrix.suffix }}.zip
+
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: release-assets
+          merge-multiple: true
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: release-assets/*.zip
