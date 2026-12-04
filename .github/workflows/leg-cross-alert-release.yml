@@ -1,0 +1,39 @@
+name: Release leg-cross-alert
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'leg-cross-alert/**'
+      - '.github/workflows/leg-cross-alert-release.yml'
+    tags: ["leg-cross-alert-v*"]
+  workflow_dispatch:
+
+jobs:
+  build:
+    strategy:
+      matrix:
+        include:
+          - os: windows-latest
+            suffix: windows
+          - os: macos-14
+            suffix: macos
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: uv sync --dev --project leg-cross-alert
+      - run: uv run --project leg-cross-alert pyinstaller --noconfirm --windowed --name leg-cross-alert leg-cross-alert/src/leg_cross_alert/main.py --add-data "leg-cross-alert/src/leg_cross_alert/assets:leg_cross_alert/assets"
+      - name: Package
+        shell: bash
+        run: 7z a leg-cross-alert-${{ matrix.suffix }}.zip ./dist/leg-cross-alert
+      - uses: actions/upload-artifact@v4
+        with:
+          name: leg-cross-alert-${{ matrix.suffix }}
+          path: leg-cross-alert-${{ matrix.suffix }}.zip
+      - uses: softprops/action-gh-release@v2
+        if: startsWith(github.ref, 'refs/tags/')
+        with:
+          files: leg-cross-alert-${{ matrix.suffix }}.zip
