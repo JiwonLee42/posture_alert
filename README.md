@@ -9,7 +9,7 @@
 [![Latest Release](https://img.shields.io/github/v/release/JiwonLee42/posture_alert?label=Latest%20Release)](https://github.com/JiwonLee42/posture_alert/releases/latest)
 [![Downloads](https://img.shields.io/github/downloads/JiwonLee42/posture_alert/total?label=Downloads)](https://github.com/JiwonLee42/posture_alert/releases)
 
-<img src="leg-cross-alert/src/leg_cross_alert/assets/leg_cross_cutout.png" width="420" alt="다리길이 짝짝이 캐릭터">
+<img src="docs/screenshots/card_v2.png" width="420" alt="척추수술3000 알림 화면">
 
 **알림은 옛날 창처럼, 캐릭터는 화면 위에서 살아 움직이게.**
 
@@ -24,7 +24,7 @@
 | 🦴 척추수술3000 | 🪑 다리길이 짝짝이 |
 |---|---|
 | 자세·눈·스트레칭을 순서대로 알림 | 다리 꼬지 말라고 계속 잔소리 |
-| 동작을 하면 가상의 수술비 할인 | 누끼 캐릭터가 모니터를 좌우로 이동 |
+| 동작을 하면 가상의 수술비 할인 | 악동뮤지션이 모니터를 좌우로 이동 |
 | [Windows 다운로드](https://github.com/JiwonLee42/posture_alert/releases/latest/download/posture-alert-windows.zip) | [Windows 다운로드](https://github.com/JiwonLee42/posture_alert/releases/latest/download/leg-cross-alert-windows.zip) |
 | [macOS 다운로드](https://github.com/JiwonLee42/posture_alert/releases/latest/download/posture-alert-macos.zip) | [macOS 다운로드](https://github.com/JiwonLee42/posture_alert/releases/latest/download/leg-cross-alert-macos.zip) |
 
@@ -46,7 +46,11 @@ Win95 에러창 같은 알림을 보고 동작을 완료하면 가상의 수술�
 
 ## 🪑 다리길이 짝짝이
 
-알림 프레임은 화면 중앙에 고정되고, 누끼 캐릭터는 모니터 위를 좌우로 돌아다닙니다. `알겠어요`를 누르면 멈추고 현재 위치를 기억합니다.
+알림 프레임은 화면 중앙에 고정되고, 악동뮤지션이 모니터 위를 좌우로 이동합니다. `알겠어요`를 누르면 멈추고 현재 위치를 기억합니다.
+
+<div align="center">
+<img src="leg-cross-alert/src/leg_cross_alert/assets/leg_cross_poster.png" width="360" alt="다리길이 짝짝이 포스터">
+</div>
 
 ### 이런 점이 있습니다
 
