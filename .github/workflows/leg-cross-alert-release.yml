@@ -9,6 +9,9 @@ on:
     tags: ["leg-cross-alert-v*"]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     strategy:
@@ -25,7 +28,13 @@ jobs:
       - uses: actions/setup-python@v5
         with: {python-version: '3.12'}
       - run: uv sync --dev --project leg-cross-alert
-      - run: uv run --project leg-cross-alert pyinstaller --noconfirm --windowed --name leg-cross-alert leg-cross-alert/launcher.py --add-data "leg-cross-alert/src/leg_cross_alert/assets:leg_cross_alert/assets"
+      - name: Build
+        shell: bash
+        run: |
+          separator=":"
+          icon="src/posture_alert/assets/icon.icns"
+          if [[ "${{ runner.os }}" == "Windows" ]]; then separator=";"; icon="src/posture_alert/assets/icon.ico"; fi
+          uv run --project leg-cross-alert pyinstaller --noconfirm --windowed --name leg-cross-alert leg-cross-alert/launcher.py --icon "$icon" --add-data "leg-cross-alert/src/leg_cross_alert/assets${separator}leg_cross_alert/assets"
       - name: Package
         shell: bash
         run: 7z a leg-cross-alert-${{ matrix.suffix }}.zip ./dist/leg-cross-alert
@@ -36,4 +45,12 @@ jobs:
       - uses: softprops/action-gh-release@v2
         if: startsWith(github.ref, 'refs/tags/')
         with:
+          files: leg-cross-alert-${{ matrix.suffix }}.zip
+      - uses: softprops/action-gh-release@v2
+        if: github.ref == 'refs/heads/main'
+        with:
+          tag_name: leg-cross-alert-latest
+          name: leg-cross-alert latest
+          target_commitish: main
+          make_latest: false
           files: leg-cross-alert-${{ matrix.suffix }}.zip
