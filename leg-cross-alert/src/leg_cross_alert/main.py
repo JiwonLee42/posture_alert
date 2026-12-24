@@ -12,8 +12,13 @@ from PySide6.QtWidgets import (QApplication, QCheckBox, QFrame, QLabel, QMenu,
                                QPushButton, QStyle, QSystemTrayIcon, QVBoxLayout,
                                QHBoxLayout, QWidget)
 
-from .startup import is_enabled, set_enabled
-from .schedule import ScheduleStore
+try:
+    from .startup import is_enabled, set_enabled
+    from .schedule import ScheduleStore
+except ImportError:
+    # Allow running this module directly during local debugging.
+    from startup import is_enabled, set_enabled
+    from schedule import ScheduleStore
 
 INTERVAL = timedelta(seconds=float(os.environ.get("LEG_CROSS_INTERVAL_SECONDS", 30 * 60)))
 ASSETS = Path(__file__).parent / "assets"
